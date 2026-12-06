@@ -5,7 +5,7 @@
 <h1 align="center">Astro Website Skills</h1>
 
 <p align="center">
-  <b>Static Astro sites with complete SEO and top Lighthouse scores: built right the first time, checked on every build.</b>
+  <b>Static Astro sites with complete SEO and top Lighthouse scores: built right the first time, checked on every build.<br>Build new, move an existing site over from its URL, or open a shop.</b>
 </p>
 
 <p align="center">
@@ -20,6 +20,8 @@
   <a href="#install">Install</a> ·
   <a href="#whats-inside">What's inside</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#migrate-an-existing-site">Migrate</a> ·
+  <a href="#light-on-your-claude-plan">Light on usage</a> ·
   <a href="#the-seo-checker">SEO checker</a> ·
   <a href="#faq">FAQ</a>
 </p>
@@ -31,6 +33,7 @@ Portfolio, blog, landing page or online store. Ask your agent for an Astro site 
 ```text
 > Scaffold a new Astro blog with English and Vietnamese pages
 > Create an online shoe store with Stripe checkout
+> Move my WordPress site at https://my-site.com to Astro and keep every URL
 > Audit the SEO of my Astro build
 ```
 
@@ -123,6 +126,8 @@ The skill is one folder, `skills/mp-astro-skill`. Copy it to the folder your age
 | **Content guide** | Content Layer collections with SEO length limits in the schema, one draft filter so drafts never reach RSS or the sitemap, Markdown/MDX on Astro 7, and an Astro 5 → 7 migration table. |
 | **Online store** | An add-on template: shop, product and category pages, Product + Offer structured data, a business as the publisher, a 1200×630 share image cropped from each product photo, and checkout through Stripe Payment Links, Shopify or Snipcart. No server or cart code. |
 | **i18n guide** | Locale routing, reciprocal hreflang, per-locale canonicals and descriptions, and a crawlable language switcher. |
+| **Site migration** | `migrate-crawl.mjs` turns an existing site (WordPress, Ghost, Wix, Webflow, Next…) into Markdown pages and posts at the same URLs, downloads its images, keeps its colors and fonts, and lists what to fix. Headless Chrome kicks in automatically for JS-only pages. [Details below.](#migrate-an-existing-site) |
+| **Deploy guide** | Cloudflare, Vercel, Netlify and GitHub Pages: config, cache headers, real 301s and a post-launch checklist. |
 | **SEO checker** | `scripts/check-seo.mjs`: zero dependencies, reads your built `dist/`, exits 1 on issues. [Details below.](#the-seo-checker) |
 
 ## How it works
@@ -131,13 +136,55 @@ Every task follows the same loop:
 
 1. **Detect.** Node version (≥ 22), Astro major, `astro.config` (`site`, `trailingSlash`, `i18n`) and the host config.
 2. **Change.** Copy or adapt the templates. Pages never write head tags themselves: they pass `title` and `description` to the layout, and `Seo.astro` does the rest.
-3. **Verify.** Every time:
+3. **Verify.** Every time, one quiet command:
 
    ```sh
-   npx astro check && npm run build && node <skill>/scripts/check-seo.mjs dist
+   node <skill>/scripts/verify.mjs
+   # ✓ astro check · ✓ build (71 pages) · ✓ SEO check
    ```
+   It runs `astro check`, the build and the SEO checker, prints one line when all is well and only the error lines when not.
 
 Data flows one way: content and `SITE` → page frontmatter → `<Layout>` → `Seo.astro`. One source each for the origin, URL building, head tags, the draft filter and the locale list.
+
+## Migrate an existing site
+
+Point it at a site you own; every URL keeps working, so rankings carry over.
+
+```text
+> Move https://my-old-site.com to Astro and keep every URL
+```
+
+```text
+Crawled 34 URLs from https://my-old-site.com via sitemap
+  pages 10 → src/pages/ · posts 20 → src/content/posts/ · home 3 → migration/
+  images 20 saved to public/ · design → migration/design.json (12 colors, 5 fonts)
+  removed title suffixes "| My Site" (the layout adds SITE.name)
+  language homes found: ja, vi → add them to src/i18n.ts
+Fix before building: 4 files · title length 4 → issues per file in migration/inventory.json
+```
+
+- Reads `robots.txt` and the sitemap, or follows links when there's none. Skips `noindex` pages and blog listings.
+- Pages keep their paths as Markdown pages; dated blog posts land in the blog collection at the same `/blog/<slug>/` URL; `.html` URLs get 301 rules.
+- JS-only pages (React SPAs, some Wix/Webflow) are rendered in your local headless Chrome, inside the script.
+- `verify.mjs --urls migration/inventory.json` fails if any old URL lost its page.
+- Tested on a real 34-URL multilingual site: 71 pages built, all URLs kept, 0 issues after fixes.
+
+For a site you don't own, it only extracts colors and font names as design inspiration, never text, images or layout.
+
+## Light on your Claude plan
+
+Built to run on a Claude subscription without API keys or paid services, and to spend as little of your usage as possible:
+
+| Where tokens usually go | What this skill does instead |
+|---|---|
+| Reading build logs | `verify.mjs` prints ~60 characters on success instead of ~5,000 |
+| Reading pages during a migration | The crawl is a script: a 200-page site costs a short summary |
+| A browser agent snapshotting every page | Headless Chrome runs inside the script, only for JS-only pages |
+| Fixing dozens of migrated files in the main chat | A bundled Haiku subagent fixes them in batches (Claude Code) |
+| Loading a long manual every time | A short `SKILL.md`; each guide loads only when the task needs it |
+| Retyping templates | Copied with `cp` |
+
+No Firecrawl, Playwright download or Anthropic API key needed. Plain Node 22 and, for JS-only sites, the Chrome you already have.
 
 ## The SEO checker
 
@@ -159,12 +206,15 @@ It flags, per page:
 - hreflang that isn't reciprocal
 - sitemap problems: `//`, duplicates, an indexable page missing, a noindex page listed
 - robots.txt without a `Sitemap:` line
+- with `--urls`, any expected URL (e.g. from a migration) that no longer exists
+
+It prints at most 40 issues by default (`--max 0` for all), so a big site's report doesn't flood your context.
 
 Exit code 1 on any issue, so it can gate CI:
 
 ```yaml
 - run: npm run build
-- run: node .agents/skills/mp-astro-skill/scripts/check-seo.mjs dist
+- run: node .agents/skills/mp-astro-skill/scripts/check-seo.mjs dist --max 0
 ```
 
 ## Try it
@@ -177,11 +227,12 @@ Exit code 1 on any issue, so it can gate CI:
 > Move /posts/<slug>/ to /blog/<slug>/ without losing rankings
 > Migrate this Astro 5 site to Astro 7
 > Why is my og:image not showing on LinkedIn?
+> Deploy this site to Cloudflare from the CLI
 ```
 
 ## Tested with
 
-Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22. The blog templates and a sample shoe store (VND prices, out-of-stock items, drafts, a Vietnamese category) build with 0 `astro check` errors and 0 checker issues.
+Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22. The blog templates, a sample shoe store (VND prices, out-of-stock items, drafts, a Vietnamese category) and a 34-URL multilingual site migration build with 0 `astro check` errors and 0 checker issues.
 
 ## FAQ
 
@@ -200,6 +251,9 @@ Through a hosted checkout: Stripe Payment Links, Shopify or Snipcart. Card data 
 **SSR or PWA?**
 Out of scope. The skill is built for static output. It covers opting single routes out of prerendering, but not running a full server app or offline caching.
 
+**Why does the migration crawl use fetch and not a browser agent?**
+Most sites are server-rendered, and fetch is instant. For JS-only pages the script opens your local headless Chrome by itself. A browser *agent* would put every page's snapshot into the conversation, several thousand tokens a page, which a subscription can't afford on a whole site.
+
 **Installed with `npx skills add -g` and Claude Code doesn't see it?**
 Use the Claude Code plugin above, install per project (drop `-g`), or link it: `ln -s ~/.agents/skills/mp-astro-skill ~/.claude/skills/mp-astro-skill`.
 
@@ -209,10 +263,13 @@ Use the Claude Code plugin above, install per project (drop `-g`), or link it: `
 skills/mp-astro-skill/        the skill, the only copy
   SKILL.md                    entry point: workflow, recipes, Astro 7 gotchas
   routing.md  seo.md  content.md  i18n.md
-  commerce.md                 online store guide
+  commerce.md  migrate.md  deploy.md
   templates/                  the starter site
   templates-store/            shop add-on, copied on top
+  scripts/verify.mjs          check + build + SEO, quiet output
   scripts/check-seo.mjs       the dist/ checker
+  scripts/migrate-crawl.mjs   existing site → this project
+agents/astro-migration-fixer.md   Haiku subagent for bulk fixes (Claude Code)
 .claude-plugin/               Claude Code plugin + marketplace
 .codex-plugin/                Codex plugin
 .agents/plugins/              Codex marketplace

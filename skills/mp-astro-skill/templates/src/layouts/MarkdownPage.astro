@@ -1,0 +1,23 @@
+---
+// Layout for Markdown pages in src/pages (`layout:` frontmatter). Migrated pages use it, so every old URL keeps its path.
+import Layout from './Layout.astro';
+
+const { frontmatter } = Astro.props;
+const { title, description, heading, image, date, updated, noindex } = frontmatter;
+---
+<Layout
+  title={title}
+  description={description}
+  image={image}
+  type={date ? 'article' : 'website'}
+  publishedTime={date ? new Date(date) : undefined}
+  modifiedTime={updated ? new Date(updated) : undefined}
+  noindex={noindex}
+>
+  <main class="mx-auto max-w-3xl px-4 py-16">
+    <article class="prose dark:prose-invert">
+      <h1>{heading ?? title}</h1>
+      <slot />
+    </article>
+  </main>
+</Layout>

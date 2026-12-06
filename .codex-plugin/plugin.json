@@ -1,7 +1,7 @@
 {
   "name": "astro-website",
-  "version": "1.2.0",
-  "description": "Blueprint + audit for a static Astro 7 site (portfolio, blog or online store): tested starter templates, routing, Content Layer, one SEO component, sitemap/robots/RSS/llms.txt, i18n, and a zero-dependency SEO checker for dist/.",
+  "version": "1.3.0",
+  "description": "Build, migrate or audit a static Astro 7 site (portfolio, blog or online store): tested templates, complete SEO, one-command quiet verify, site migration from a URL that keeps every URL, deploy guide, and a zero-dependency SEO checker.",
   "author": {
     "name": "Minh Phu Pham",
     "url": "https://github.com/MinhPhuPham"
@@ -26,9 +26,9 @@
     "category": "Developer Tools",
     "capabilities": [
       "Scaffold an Astro site",
-      "Add pages, posts and languages",
-      "Audit SEO of a build",
-      "Migrate Astro 5 to 7"
+      "Migrate a site to Astro",
+      "Open an online store",
+      "Audit SEO of a build"
     ],
     "websiteURL": "https://github.com/MinhPhuPham/astro-website-skills",
     "supportURL": "https://github.com/MinhPhuPham/astro-website-skills/issues",
@@ -36,8 +36,8 @@
     "logo": "./assets/icon.png",
     "defaultPrompt": [
       "Scaffold a new Astro blog with English and Vietnamese pages.",
-      "Audit the SEO of my Astro build.",
-      "Add a /uses page to this Astro site."
+      "Move my site at https://example.com to Astro and keep every URL.",
+      "Audit the SEO of my Astro build."
     ]
   }
 }

@@ -9,7 +9,7 @@
     {
       "name": "astro-website",
       "source": "./",
-      "description": "Blueprint + audit for a static Astro 7 site (portfolio, blog or online store): tested starter templates, routing, Content Layer, one SEO component, sitemap/robots/RSS/llms.txt, i18n, and a zero-dependency SEO checker for dist/.",
+      "description": "Build, migrate or audit a static Astro 7 site (portfolio, blog or online store): tested templates, complete SEO, one-command quiet verify, site migration from a URL that keeps every URL, deploy guide, and a zero-dependency SEO checker.",
       "category": "development"
     }
   ]

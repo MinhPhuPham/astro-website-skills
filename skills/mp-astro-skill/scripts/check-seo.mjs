@@ -1,10 +1,17 @@
 #!/usr/bin/env node
-// SEO smoke check on built HTML. Zero deps. Usage: node check-seo.mjs [distDir=dist]
+// SEO smoke check on built HTML. Zero deps.
+// Usage: node check-seo.mjs [distDir=dist] [--max 40] [--urls file]
+//   --max   issues printed (0 = all); the count is always exact. Keeps agent context small on big sites.
+//   --urls  paths that must exist in dist (JSON array, newline list, or a migration inventory.json).
 // ponytail: regex over HTML, not a parser — fine for Astro's predictable output; swap to a parser if it misfires.
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const dist = process.argv[2] ?? 'dist';
+const argv = process.argv.slice(2);
+const flag = (name, fallback) => { const i = argv.indexOf(`--${name}`); return i === -1 ? fallback : argv[i + 1]; };
+const dist = argv.find((a, i) => !a.startsWith('--') && !argv[i - 1]?.startsWith('--')) ?? 'dist';
+const max = Number(flag('max', 40));
+const urlsFile = flag('urls');
 if (!existsSync(dist)) { console.error(`no ${dist}/ — run the build first`); process.exit(2); }
 
 const walk = (d) => readdirSync(d).flatMap((f) => {
@@ -117,6 +124,22 @@ if (sitemaps.length) {
 const robotsTxt = join(dist, 'robots.txt');
 if (!existsSync(robotsTxt) || !/^Sitemap:/m.test(readFileSync(robotsTxt, 'utf8'))) issues.push('robots.txt missing or has no Sitemap: line');
 
-console.log(issues.length ? issues.join('\n') : 'SEO check: OK');
+// Every expected URL (e.g. the old site's pages) must still exist: as a page or an Astro redirect page.
+if (urlsFile) {
+  const raw = readFileSync(urlsFile, 'utf8').trim();
+  let paths;
+  try { const j = JSON.parse(raw); paths = Array.isArray(j) ? j : j.pages.filter((p) => p.kind !== 'skipped').map((p) => p.path); }
+  catch { paths = raw.split('\n').map((l) => l.trim()).filter(Boolean); }
+  const missing = paths.filter((p) => {
+    const clean = decodeURI(p).replace(/^\/+|\/+$/g, '');
+    return ![join(dist, clean, 'index.html'), join(dist, clean), join(dist, `${clean}.html`)].some((f) => existsSync(f) && statSync(f).isFile());
+  });
+  missing.forEach((p) => issues.push(`url lost: ${p} (no page or redirect in dist)`));
+  if (!missing.length) console.log(`all ${paths.length} expected URLs exist`);
+}
+
+const shown = max > 0 ? issues.slice(0, max) : issues;
+console.log(issues.length ? shown.join('\n') : 'SEO check: OK');
+if (shown.length < issues.length) console.log(`… ${issues.length - shown.length} more (--max 0 shows all)`);
 console.log(`\n${issues.length} issue(s)`);
 process.exit(issues.length ? 1 : 0);
