@@ -294,7 +294,7 @@ assets/icon.png               icon for every listing
 
 Issues and pull requests are welcome. Every manifest points at the same `skills/` folder, so edit the skill once. When you release, bump `version` in all five manifests: `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` and `claude-directory/.claude-plugin/plugin.json`.
 
-The Claude plugin directory accepts only Markdown, text, JSON, YAML and images from publishers that aren't Verified, so it gets its own edition in `claude-directory/`: the same guides, the templates as code blocks in `templates.md`, an SEO check made of shell commands, and no scripts. After changing a guide or a template, run `node tools/build-directory.mjs`; it regenerates the folder and fails if a file the directory would refuse gets in. Submit the `claude-directory` folder as the plugin path.
+The Claude plugin directory accepts only Markdown, text, JSON, YAML and images from publishers that aren't Verified, so it gets its own edition in `claude-directory/`: the same guides, the templates as code blocks in `templates.md`, an SEO check made of shell commands, and no scripts. After changing a guide or a template, run `node tools/build-directory.mjs`; it regenerates the folder and fails if a file the directory would refuse gets in. It is published as its own repo, [astro-website-plugin](https://github.com/MinhPhuPham/astro-website-plugin), which is what the directory listing is submitted from. To release it: copy `claude-directory/` over that repo (keep its `.git` and its `repository` URL in `plugin.json`), commit, tag, and point the submission at the new tag.
 
 ## Privacy and network use
 
