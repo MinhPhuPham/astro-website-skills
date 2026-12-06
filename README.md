@@ -160,7 +160,7 @@ Crawled 34 URLs from https://my-old-site.com via sitemap
   images 20 saved to public/ · design → migration/design.json (12 colors, 5 fonts)
   removed title suffixes "| My Site" (the layout adds SITE.name)
   language homes found: ja, vi → add them to src/i18n.ts
-Fix before building: 4 files · title length 4 → issues per file in migration/inventory.json
+Fix before building: 4 files · title length with " | SITE.name" (max 70) 4 → issues per file in migration/inventory.json
 ```
 
 - Reads `robots.txt` and the sitemap, or follows links when there's none. Skips `noindex` pages and blog listings.

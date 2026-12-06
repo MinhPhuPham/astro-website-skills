@@ -33,6 +33,9 @@ if (!start || !/^https?:\/\//.test(start)) {
 }
 const origin = new URL(start).origin;
 const OUT = resolve(flag('out', '.'));
+// The layout renders `<title> | SITE.name`, so count that suffix when flagging long titles.
+let SITE_SUFFIX = 0;
+try { const n = readFileSync(join(OUT, 'src/site.ts'), 'utf8').match(/^\s*name:\s*['"]([^'"]+)/m)?.[1]; if (n) SITE_SUFFIX = n.length + 3; } catch {}
 const MAX = Number(flag('max', 300));
 const BLOG = `/${flag('blog', '/blog/').replace(/^\/+|\/+$/g, '')}/`;
 const DRY = argv.includes('--dry');
@@ -259,7 +262,7 @@ for (const p of pages.filter((x) => x.html)) {
     if (description) p.issues.push('description written from the first paragraph: review');
   }
   if (!title) p.issues.push('no title');
-  else if (title.length > 70) p.issues.push(`title ${title.length} chars (max 70)`);
+  else if (title.length + SITE_SUFFIX > 70) p.issues.push(`title ${title.length + SITE_SUFFIX} chars with " | SITE.name" (max 70)`);
   if (!description) p.issues.push('no description');
   else if (description.length < 50 || description.length > 160) p.issues.push(`description ${description.length} chars (50–160)`);
   if (md.length < 200) p.issues.push('very little content: check the conversion');
@@ -283,6 +286,7 @@ for (const p of pages.filter((x) => x.html)) {
     p.kind = 'skipped'; p.reason = 'blog listing (the blog template rebuilds it)';
   } else if (isHome) {
     p.kind = 'home'; p.file = `migration/home${seg ? `-${seg}` : ''}.md`;
+    p.issues = p.issues.filter((i) => !i.startsWith('title ')); // home titles come from SITE.title / i18n, not this file
     write(join(OUT, p.file), `---\n${yaml(fm)}\n---\n\n${md}\n`);
   } else if (postSlug && date) {
     p.kind = 'post'; p.file = `src/content/posts/${postSlug}.md`;
