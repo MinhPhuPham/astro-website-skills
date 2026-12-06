@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* class-based dark mode (toggled by the inline script in Layout.astro) */
+@custom-variant dark (&:where(.dark, .dark *));

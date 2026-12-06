@@ -1,0 +1,29 @@
+---
+// /blog/, /blog/2/, … — real crawlable URLs, each self-canonical.
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import { getPublishedPosts, postPath } from '../../lib/posts';
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getPublishedPosts(), { pageSize: 10 })) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const suffix = page.currentPage > 1 ? ` — page ${page.currentPage}` : '';
+---
+<Layout
+  title={`Blog: web & mobile engineering articles${suffix}`}
+  description={`Articles on web and mobile engineering: tutorials, deep dives and lessons from real projects${suffix}.`}
+>
+  <main class="mx-auto max-w-3xl px-4 py-16">
+    <h1 class="text-3xl font-bold">Blog{suffix}</h1>
+    <ul>
+      {page.data.map((post) => (
+        <li><a href={postPath(post.id)}>{post.data.title}</a></li>
+      ))}
+    </ul>
+    <nav aria-label="Pagination">
+      {page.url.prev && <a href={page.url.prev} rel="prev">Newer</a>}
+      {page.url.next && <a href={page.url.next} rel="next">Older</a>}
+    </nav>
+  </main>
+</Layout>

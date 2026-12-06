@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+// SEO smoke check on built HTML. Zero deps. Usage: node check-seo.mjs [distDir=dist]
+// ponytail: regex over HTML, not a parser — fine for Astro's predictable output; swap to a parser if it misfires.
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const dist = process.argv[2] ?? 'dist';
+if (!existsSync(dist)) { console.error(`no ${dist}/ — run the build first`); process.exit(2); }
+
+const walk = (d) => readdirSync(d).flatMap((f) => {
+  const p = join(d, f);
+  return statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') ? [p] : [];
+});
+
+const all = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
+const meta = (html, key) => all(html, new RegExp(`<meta[^>]+(?:name|property)="${key}"[^>]+content="([^"]*)"`, 'g'));
+const links = (html, rel) => all(html, new RegExp(`<link[^>]+rel="${rel}"[^>]+href="([^"]*)"`, 'g'));
+
+const issues = [];
+const seenTitle = new Map();
+const indexable = new Set(); // pathnames (from canonical) that should be in the sitemap
+const noindexed = new Set();
+const hreflangMap = new Map(); // page canonical -> Set(alternate urls)
+
+for (const file of walk(dist)) {
+  const page = '/' + relative(dist, file).replace(/index\.html$/, '').replace(/\\/g, '/');
+  const html = readFileSync(file, 'utf8');
+  const add = (msg) => issues.push(`${page}: ${msg}`);
+  const robots = meta(html, 'robots').join(',');
+  const noindex = /noindex/.test(robots) || page === '/404.html';
+
+  const titles = all(html, /<title>([^<]*)<\/title>/g);
+  if (titles.length !== 1) add(`${titles.length} <title> tags`);
+  const title = titles[0] ?? '';
+  if (title && !noindex) {
+    if (title.length < 15 || title.length > 70) add(`title length ${title.length} (aim 30–65)`);
+    if (seenTitle.has(title)) add(`duplicate title with ${seenTitle.get(title)}`);
+    else seenTitle.set(title, page);
+  }
+
+  const desc = meta(html, 'description');
+  if (desc.length !== 1) add(`${desc.length} meta descriptions`);
+  else if (!noindex && (desc[0].length < 50 || desc[0].length > 160)) add(`description length ${desc[0].length} (aim 70–160)`);
+
+  const canon = links(html, 'canonical');
+  if (noindex) {
+    if (page === '/404.html' && !/noindex/.test(robots)) add('404 page is indexable — add robots noindex');
+  } else if (canon.length !== 1) add(`${canon.length} canonical links`);
+  for (const c of canon) {
+    if (!/^https?:\/\//.test(c)) add(`canonical not absolute: ${c}`);
+    if (/^https?:\/\/[^/]+\/\//.test(c)) add(`double slash in canonical: ${c}`);
+    if (c.includes('?')) add(`query string in canonical: ${c}`);
+  }
+
+  for (const img of meta(html, 'og:image')) {
+    if (!/^https?:\/\//.test(img)) add(`og:image not absolute: ${img}`);
+    if (/\.(webp|avif|svg)(\?|$)/i.test(img)) add(`og:image is ${img.split('.').pop()} — use JPEG/PNG for social scrapers`);
+  }
+
+  const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
+  if (h1 !== 1 && !noindex) add(`${h1} <h1> in HTML (client:only islands don't count)`);
+
+  for (const j of all(html, /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
+    try { JSON.parse(j); } catch { add('invalid JSON-LD'); }
+  }
+
+  if (noindex) noindexed.add(page);
+  else if (canon[0]) { try { indexable.add(new URL(canon[0]).pathname); } catch {} }
+
+  const alts = all(html, /<link[^>]+hreflang="[^"]+"[^>]+href="([^"]*)"/g);
+  if (alts.length && canon[0]) hreflangMap.set(canon[0], new Set(alts));
+}
+
+// hreflang must be reciprocal: every alternate must list this page back.
+for (const [url, alts] of hreflangMap) {
+  for (const alt of alts) {
+    if (alt === url) continue;
+    const back = hreflangMap.get(alt);
+    if (!back) issues.push(`hreflang: ${url} → ${alt} but that page has no hreflang set (or its canonical differs)`);
+    else if (!back.has(url)) issues.push(`hreflang: ${alt} does not link back to ${url}`);
+  }
+}
+
+// @astrojs/sitemap → sitemap-index.xml + sitemap-0.xml…; custom endpoint → sitemap.xml
+const sitemaps = readdirSync(dist).filter((f) => /^sitemap(-\d+)?\.xml$/.test(f));
+if (sitemaps.length) {
+  const locs = sitemaps.flatMap((f) => all(readFileSync(join(dist, f), 'utf8'), /<loc>([^<]*)<\/loc>/g));
+  locs.filter((l) => /^https?:\/\/[^/]+\/\//.test(l)).slice(0, 5).forEach((l) => issues.push(`sitemap: double slash ${l}`));
+  const dupes = locs.filter((l, i) => locs.indexOf(l) !== i);
+  if (dupes.length) issues.push(`sitemap: ${dupes.length} duplicate <loc> (e.g. ${dupes[0]})`);
+  // every indexable page should be listed (and nothing noindex)
+  const listed = new Set(locs.map((l) => new URL(l).pathname));
+  for (const p of indexable) if (!listed.has(p)) issues.push(`sitemap: missing indexable page ${p}`);
+  for (const p of noindexed) if (listed.has(p)) issues.push(`sitemap: lists noindex page ${p}`);
+} else issues.push('no sitemap (sitemap.xml / sitemap-0.xml) in dist');
+
+const robotsTxt = join(dist, 'robots.txt');
+if (!existsSync(robotsTxt) || !/^Sitemap:/m.test(readFileSync(robotsTxt, 'utf8'))) issues.push('robots.txt missing or has no Sitemap: line');
+
+console.log(issues.length ? issues.join('\n') : 'SEO check: OK');
+console.log(`\n${issues.length} issue(s)`);
+process.exit(issues.length ? 1 : 0);

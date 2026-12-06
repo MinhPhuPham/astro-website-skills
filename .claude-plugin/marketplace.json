@@ -1,0 +1,16 @@
+{
+  "name": "astro-website-skills",
+  "description": "Claude skills for building fast, SEO-complete static Astro websites.",
+  "owner": {
+    "name": "Minh Phu Pham",
+    "url": "https://github.com/MinhPhuPham"
+  },
+  "plugins": [
+    {
+      "name": "astro-website",
+      "source": "./",
+      "description": "Blueprint + audit for a static Astro 7 site: tested starter templates, routing, Content Layer, one SEO component, sitemap/robots/RSS/llms.txt, i18n, and a zero-dependency SEO checker for dist/.",
+      "category": "development"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+---
+// The ONLY component that emits <title>, meta, canonical, OG, hreflang and JSON-LD.
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import { SITE, absUrl } from '../site';
+import { defaultLocale, localeMeta, type Locale } from '../i18n';
+
+export interface Props {
+  title?: string;              // omit on home → SITE.title
+  description?: string;        // 70–160 chars
+  image?: string;              // path or absolute; 1200×630 JPEG/PNG
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+  modifiedTime?: Date;
+  tags?: string[];
+  noindex?: boolean;
+  lang?: Locale;
+  /** Unprefixed path + locales that really have this page → reciprocal hreflang. */
+  translations?: { path: string; locales: readonly Locale[] };
+  breadcrumbs?: { name: string; path: string }[];
+}
+
+const {
+  title, description = SITE.description, image = SITE.ogImage, type = 'website',
+  publishedTime, modifiedTime, tags = [], noindex = false, lang = defaultLocale,
+  translations, breadcrumbs,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.title;
+const canonical = absUrl(Astro.url.pathname);
+const ogImage = absUrl(image);
+const home = absUrl('/');
+const meta = localeMeta[lang];
+const alternates = translations
+  ? translations.locales.map((l) => ({ hreflang: localeMeta[l].htmlLang, href: getAbsoluteLocaleUrl(l, translations.path) }))
+  : [];
+
+const graph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${home}#website`, url: home, name: SITE.name, publisher: { '@id': `${home}#person` }, inLanguage: meta.htmlLang },
+    { '@type': 'Person', '@id': `${home}#person`, name: SITE.author.name, url: home, jobTitle: SITE.author.jobTitle, image: absUrl(SITE.author.image), sameAs: SITE.author.sameAs },
+    { '@type': 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: fullTitle, description, isPartOf: { '@id': `${home}#website` }, inLanguage: meta.htmlLang },
+    ...(type === 'article' ? [{
+      '@type': 'BlogPosting', '@id': `${canonical}#article`, headline: title, description, image: ogImage,
+      datePublished: publishedTime?.toISOString(), dateModified: (modifiedTime ?? publishedTime)?.toISOString(),
+      author: { '@id': `${home}#person` }, publisher: { '@id': `${home}#person` },
+      mainEntityOfPage: { '@id': `${canonical}#webpage` }, keywords: tags, inLanguage: meta.htmlLang,
+    }] : []),
+    ...(breadcrumbs ? [{
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, item: absUrl(b.path) })),
+    }] : []),
+  ],
+};
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{noindex
+  ? <meta name="robots" content="noindex, follow" />
+  : <>
+      <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+      <link rel="canonical" href={canonical} />
+    </>}
+
+{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+{alternates.length > 0 && translations && (
+  <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl(defaultLocale, translations.path)} />
+)}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content={meta.ogLocale} />
+{type === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{type === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+{type === 'article' && tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+<meta name="twitter:card" content="summary_large_image" />
+{SITE.twitter && <meta name="twitter:site" content={SITE.twitter} />}
+
+<link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<script type="application/ld+json" set:html={JSON.stringify(graph)} />

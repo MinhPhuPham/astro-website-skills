@@ -1,0 +1,27 @@
+---
+// Page body shared by every locale route (pages/index.astro, pages/[lang]/index.astro).
+import Layout from '../layouts/Layout.astro';
+import { locales, t, type Locale } from '../i18n';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const tr = t(lang);
+const isDefault = lang === 'en';
+---
+<Layout
+  lang={lang}
+  title={isDefault ? undefined : tr('home.title')}
+  description={tr('home.description')}
+  translations={{ path: '', locales }}
+>
+  <main class="mx-auto max-w-3xl px-4 py-16">
+    <h1 class="text-4xl font-bold">{tr('home.h1')}</h1>
+    <nav aria-label="Language">
+      {locales.map((l) => (
+        <a href={getRelativeLocaleUrl(l, '')} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined}>{l.toUpperCase()}</a>
+      ))}
+    </nav>
+    <a href="/blog/">{tr('nav.blog')}</a>
+  </main>
+</Layout>
