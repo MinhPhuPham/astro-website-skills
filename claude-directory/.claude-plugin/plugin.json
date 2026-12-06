@@ -1,0 +1,11 @@
+{
+  "name": "astro-website",
+  "version": "1.3.1",
+  "description": "Build or audit a static Astro 7 site (portfolio, blog or online store): tested templates, complete SEO (canonical, Open Graph, JSON-LD incl. Product, hreflang, sitemap, RSS), a build-time SEO check and a deploy guide.",
+  "author": { "name": "Minh Phu Pham", "url": "https://github.com/MinhPhuPham" },
+  "homepage": "https://github.com/MinhPhuPham/astro-website-skills",
+  "repository": "https://github.com/MinhPhuPham/astro-website-skills",
+  "license": "MIT",
+  "keywords": ["astro", "seo", "static-site", "blog", "portfolio", "ecommerce", "tailwind"],
+  "icon": "assets/icon.png"
+}

@@ -281,6 +281,7 @@ skills/mp-astro-skill/        the skill, the only copy
   scripts/check-seo.mjs       the dist/ checker
   scripts/migrate-crawl.mjs   existing site → this project
 agents/astro-migration-fixer.md   Haiku subagent for bulk fixes (Claude Code)
+claude-directory/                 Claude directory edition (Markdown only), built by tools/build-directory.mjs
 .claude-plugin/               Claude Code plugin + marketplace
 .codex-plugin/                Codex plugin
 .agents/plugins/              Codex marketplace
@@ -291,7 +292,9 @@ assets/icon.png               icon for every listing
 
 ## Contributing
 
-Issues and pull requests are welcome. Every manifest points at the same `skills/` folder, so edit the skill once. When you release, bump `version` in all four manifests: `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `gemini-extension.json`.
+Issues and pull requests are welcome. Every manifest points at the same `skills/` folder, so edit the skill once. When you release, bump `version` in all five manifests: `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `gemini-extension.json` and `claude-directory/.claude-plugin/plugin.json`.
+
+The Claude plugin directory accepts only Markdown, text, JSON, YAML and images from publishers that aren't Verified, so it gets its own edition in `claude-directory/`: the same guides, the templates as code blocks in `templates.md`, an SEO check made of shell commands, and no scripts. After changing a guide or a template, run `node tools/build-directory.mjs`; it regenerates the folder and fails if a file the directory would refuse gets in. Submit the `claude-directory` folder as the plugin path.
 
 ## Privacy and network use
 
