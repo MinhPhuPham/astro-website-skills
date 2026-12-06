@@ -72,7 +72,7 @@ for (const file of walk(dist)) {
     try { const d = JSON.parse(j); nodes.push(...(d['@graph'] ?? [d])); } catch { add('invalid JSON-LD'); }
   }
 
-  // Product pages: Google needs name, image and an Offer with price, currency and availability.
+  // Product pages: Google requires name, image, Offer price + currency; availability is recommended by Google, required here.
   const products = nodes.filter((n) => n['@type'] === 'Product');
   if (meta(html, 'og:type')[0] === 'product' && !products.length) add('og:type is product but there is no Product JSON-LD');
   for (const p of products) {

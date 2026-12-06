@@ -5,7 +5,7 @@
 | Host | Free tier fit | Headers / redirects | 404 page |
 |---|---|---|---|
 | **Cloudflare** (Workers static assets) | unlimited static requests, 20,000 files, 25 MiB per file | `public/_headers`, `public/_redirects` | `"not_found_handling": "404-page"` |
-| **Vercel** | hobby (non-commercial) | `vercel.json` `headers` / `redirects` (ignores `_headers`) | automatic (`404.html`) |
+| **Vercel** | Hobby (free; check Vercel's fair-use terms before running a business on it) | `vercel.json` `headers` / `redirects` (ignores `_headers`) | automatic (`404.html`) |
 | **Netlify** | free plan (usage limits change, check before launch) | `public/_headers`, `public/_redirects` | automatic (`404.html`) |
 | **GitHub Pages** | public repos | **none** (no headers, no 301s; redirects stay meta refresh) | automatic (`404.html`) |
 
@@ -41,7 +41,7 @@ Build command `npm run build`, publish directory `dist`. Moved URLs: `public/_re
 
 ## GitHub Pages
 
-Use the official `withastro/action` workflow (Settings → Pages → Source: GitHub Actions). A project site at `user.github.io/repo/` needs `base: '/repo/'` in `astro.config`; a custom domain needs `public/CNAME`. No real 301s here, so pick another host if URLs are moving.
+Use the official `withastro/action` workflow (Settings → Pages → Source: GitHub Actions). A project site at `user.github.io/repo/` needs `base: '/repo/'` in `astro.config`; a custom domain needs `public/CNAME`. It serves files only: no custom headers and no server-side 301s (redirects stay `<meta refresh>` pages), so pick another host if URLs are moving.
 
 ## Cache headers (`public/_headers`, Cloudflare/Netlify)
 

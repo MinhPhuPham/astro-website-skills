@@ -232,7 +232,18 @@ Exit code 1 on any issue, so it can gate CI:
 
 ## Tested with
 
-Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22. The blog templates, a sample shoe store (VND prices, out-of-stock items, drafts, a Vietnamese category) and a 34-URL multilingual site migration build with 0 `astro check` errors and 0 checker issues.
+Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22, on 2026-12-07:
+
+| Check | Result |
+|---|---|
+| New-repo steps, run exactly as written in a fresh folder | ✓ 0 errors, 0 SEO issues |
+| Sample shoe store (VND prices, out-of-stock, drafts, a Vietnamese category) | ✓ 0 errors, 0 SEO issues |
+| Migration of a real 34-URL multilingual site | ✓ 71 pages, all 33 old URLs kept |
+| Lighthouse (home EN/VI, post, shop, product) | **100 · 100 · 100 · 100** (performance, accessibility, best practices, SEO), LCP 0.8–0.9 s, CLS 0 |
+| Cloudflare config from deploy.md in `wrangler dev` | ✓ 404 page with status 404, `_headers` applied, `/blog` → `/blog/` |
+| Third-party facts (Stripe, Shopify, Snipcart, Google, Vercel, GitHub Pages) | checked against their docs |
+
+The look is plain on purpose: pair it with a design skill, then re-run Lighthouse on your own design.
 
 ## FAQ
 
@@ -281,6 +292,10 @@ assets/icon.png               icon for every listing
 ## Contributing
 
 Issues and pull requests are welcome. Every manifest points at the same `skills/` folder, so edit the skill once. When you release, bump `version` in all four manifests: `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `gemini-extension.json`.
+
+## Privacy and network use
+
+The skill sends nothing anywhere on its own: no telemetry, no API keys, no outside services. Only `migrate-crawl.mjs` makes network requests, and only to the site URL you give it (plus the images and stylesheets that site links to), using your local Node and, for JS-only pages, your local Chrome. Everything it downloads stays in your project folder.
 
 ## License
 

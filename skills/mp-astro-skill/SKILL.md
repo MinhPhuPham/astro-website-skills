@@ -5,7 +5,7 @@ description: Build, migrate or audit a static Astro 7 website (portfolio, blog, 
 
 # Astro Site Blueprint
 
-**Verified 2026-12-07** on Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22: a blog, a shoe store and a 34-URL site migration build with 0 `astro check` errors and 0 checker issues.
+**Verified 2026-12-07** on Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22: the New-repo steps below run as written; a blog, a shoe store and a 34-URL site migration build with 0 `astro check` errors and 0 checker issues; Lighthouse 100/100/100/100 on home, post, shop and product pages; the Cloudflare config in deploy.md serves the 404 page, `_headers` and trailing-slash redirects in `wrangler dev`.
 
 `<skill>` = the folder holding this SKILL.md.
 

@@ -17,9 +17,10 @@ const isDefault = lang === 'en';
 >
   <main class="mx-auto max-w-3xl px-4 py-16">
     <h1 class="text-4xl font-bold">{tr('home.h1')}</h1>
-    <nav aria-label="Language">
+    <nav aria-label="Language" class="mt-4 flex gap-2">
       {locales.map((l) => (
-        <a href={getRelativeLocaleUrl(l, '')} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined}>{l.toUpperCase()}</a>
+        <a href={getRelativeLocaleUrl(l, '')} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined}
+           class="inline-flex min-h-11 min-w-11 items-center justify-center px-2">{l.toUpperCase()}</a>
       ))}
     </nav>
     <a href="/blog/">{tr('nav.blog')}</a>

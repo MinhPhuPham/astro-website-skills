@@ -1,6 +1,6 @@
 {
   "name": "astro-website",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Build, migrate or audit a static Astro 7 site (portfolio, blog or online store): tested templates, complete SEO, one-command quiet verify, site migration from a URL that keeps every URL, deploy guide, and a zero-dependency SEO checker.",
   "author": {
     "name": "Minh Phu Pham",

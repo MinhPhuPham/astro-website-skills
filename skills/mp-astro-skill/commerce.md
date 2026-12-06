@@ -34,8 +34,8 @@ Every product has one `checkoutUrl` (https only, enforced by the schema). Pick o
 | Provider | When | `checkoutUrl` |
 |---|---|---|
 | **Stripe Payment Links** (default) | A small catalog, no stock tracking. Simplest. | One Payment Link per product. Add a **dropdown custom field "Size"** in the link so the buyer picks a size at checkout. Turn on address collection and, if needed, Stripe Tax. |
-| **Shopify** | Stock per size, many variants, shipping rules, returns. | A cart permalink per variant: `https://<shop>.myshopify.com/cart/<variantId>:1`. One link per size → change `sizes` to `[{ label, checkoutUrl }]` in the schema and render a link per size. |
-| **Snipcart** | A real cart (several items, one payment) on a static site. | Not a URL: add Snipcart's script and `class="snipcart-add-item"` + `data-item-id/price/url/name` on the button. `data-item-url` must be the product page: Snipcart re-reads the price there, so the page price is the source of truth. |
+| **Shopify** | Stock per size, many variants, shipping rules, returns. | A checkout permalink per variant (Shopify "Cart and Checkout Permalinks"; the older `https://<shop>.myshopify.com/cart/<variantId>:1` form still works but Shopify calls it legacy). One link per size → change `sizes` to `[{ label, checkoutUrl }]` in the schema and render a link per size. |
+| **Snipcart** | A real cart (several items, one payment) on a static site. | Not a URL: add Snipcart's script and `class="snipcart-add-item"` + `data-item-id/price/url/name` on the button. Before confirming an order Snipcart fetches `data-item-url` (default: the current page) and compares `data-item-price`, so the page price is the source of truth. |
 
 Rules for all of them:
 
@@ -73,7 +73,7 @@ Rules for all of them:
 - **Never add `aggregateRating` or `review` unless they come from real customer reviews shown on the page.** Invented ratings violate Google's guidelines and can get the site penalized.
 - Optional, for Google Merchant listings: add `shippingDetails` and `hasMerchantReturnPolicy` to the `Offer` in `Seo.astro` once the shipping and return rules are fixed. Without them Search Console shows warnings, not errors.
 
-The checker fails a product page when its Product JSON-LD is missing, or lacks `name`, `image` or an `Offer` with a numeric `price`, a 3-letter `priceCurrency` and a schema.org `availability`, or when a product image isn't an absolute JPEG/PNG URL.
+The checker fails a product page when its Product JSON-LD is missing, or lacks `name`, `image` or an `Offer` with a numeric `price` and a 3-letter `priceCurrency` (required by Google) and a schema.org `availability` (recommended by Google, required here because stock matters to shoppers), or when a product image isn't an absolute JPEG/PNG URL.
 
 ## 5. Out of scope
 
