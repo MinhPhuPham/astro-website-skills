@@ -26,11 +26,11 @@
 
 ---
 
-Ask your agent for an Astro site and you usually get one that builds but quietly gets SEO wrong: relative canonicals, `//` in sitemap URLs, a WebP `og:image` that LinkedIn won't show, hreflang that doesn't link back, drafts leaking into the RSS feed. This skill gives the agent a tested blueprint, one place for every head tag, and a checker that reads the built `dist/` after every change, so those mistakes get caught before they ship.
+Portfolio, blog, landing page or online store. Ask your agent for an Astro site and you usually get one that builds but quietly gets SEO wrong: relative canonicals, `//` in sitemap URLs, a WebP `og:image` that LinkedIn won't show, hreflang that doesn't link back, drafts leaking into the RSS feed. This skill gives the agent a tested blueprint, one place for every head tag, and a checker that reads the built `dist/` after every change, so those mistakes get caught before they ship.
 
 ```text
 > Scaffold a new Astro blog with English and Vietnamese pages
-> Add a /uses page
+> Create an online shoe store with Stripe checkout
 > Audit the SEO of my Astro build
 ```
 
@@ -121,6 +121,7 @@ The skill is one folder, `skills/mp-astro-skill`. Copy it to the folder your age
 | **One SEO component** | `Seo.astro` is the only place that writes `<title>`, meta, canonical, Open Graph, Twitter, hreflang and a linked JSON-LD `@graph` (`WebSite`, `Person`, `WebPage`, `BlogPosting`, `BreadcrumbList`). |
 | **Routing guide** | Static and typed dynamic routes, pagination, redirects (with the host-level 301 you also need), endpoints, and which island directive keeps content visible to crawlers. |
 | **Content guide** | Content Layer collections with SEO length limits in the schema, one draft filter so drafts never reach RSS or the sitemap, Markdown/MDX on Astro 7, and an Astro 5 → 7 migration table. |
+| **Online store** | An add-on template: shop, product and category pages, Product + Offer structured data, a business as the publisher, a 1200×630 share image cropped from each product photo, and checkout through Stripe Payment Links, Shopify or Snipcart. No server or cart code. |
 | **i18n guide** | Locale routing, reciprocal hreflang, per-locale canonicals and descriptions, and a crawlable language switcher. |
 | **SEO checker** | `scripts/check-seo.mjs`: zero dependencies, reads your built `dist/`, exits 1 on issues. [Details below.](#the-seo-checker) |
 
@@ -153,6 +154,7 @@ It flags, per page:
 - `og:image` that is relative or WebP/AVIF/SVG
 - anything other than exactly one `<h1>` in the HTML
 - invalid JSON-LD
+- product pages without complete Product data (name, image, price, currency, availability) or with WebP product images
 - an indexable 404
 - hreflang that isn't reciprocal
 - sitemap problems: `//`, duplicates, an indexable page missing, a noindex page listed
@@ -169,6 +171,8 @@ Exit code 1 on any issue, so it can gate CI:
 
 ```text
 > Create a new Astro portfolio with a blog, English only
+> Create a store for my shoe shop, checkout with Stripe Payment Links
+> Add a product: Trail Pro, $149, sizes 41–43, out of stock
 > Add Japanese as a third language
 > Move /posts/<slug>/ to /blog/<slug>/ without losing rankings
 > Migrate this Astro 5 site to Astro 7
@@ -177,7 +181,7 @@ Exit code 1 on any issue, so it can gate CI:
 
 ## Tested with
 
-Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22. The templates build with 0 `astro check` errors and 0 checker issues, including pagination, i18n and draft filtering.
+Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22. The blog templates and a sample shoe store (VND prices, out-of-stock items, drafts, a Vietnamese category) build with 0 `astro check` errors and 0 checker issues.
 
 ## FAQ
 
@@ -186,6 +190,12 @@ Yes. The agent reads your config first and adapts the templates instead of overw
 
 **Single language?**
 Set `locales = ['en']` in `src/i18n.ts`, delete `src/pages/[lang]/`, and drop the sitemap `i18n` option.
+
+**Does it design the site too?**
+No. It owns structure, SEO and speed. Pair it with a design skill such as [taste-skill](https://github.com/Leonxlnx/taste-skill) or [ui-craft](https://github.com/educlopez/ui-craft) for the look; the templates are deliberately plain so a design skill can restyle them.
+
+**Can it take payments?**
+Through a hosted checkout: Stripe Payment Links, Shopify or Snipcart. Card data never touches your site. Accounts, live stock and discount codes belong on the commerce platform.
 
 **SSR or PWA?**
 Out of scope. The skill is built for static output. It covers opting single routes out of prerendering, but not running a full server app or offline caching.
@@ -199,7 +209,9 @@ Use the Claude Code plugin above, install per project (drop `-g`), or link it: `
 skills/mp-astro-skill/        the skill, the only copy
   SKILL.md                    entry point: workflow, recipes, Astro 7 gotchas
   routing.md  seo.md  content.md  i18n.md
+  commerce.md                 online store guide
   templates/                  the starter site
+  templates-store/            shop add-on, copied on top
   scripts/check-seo.mjs       the dist/ checker
 .claude-plugin/               Claude Code plugin + marketplace
 .codex-plugin/                Codex plugin

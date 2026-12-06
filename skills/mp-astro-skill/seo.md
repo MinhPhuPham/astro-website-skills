@@ -26,14 +26,14 @@ Find stray head tags with: `grep -rn "<title\|<meta\|ld+json" src --include=*.as
 | `robots` | indexable: `index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1`; `noindex`: `noindex, follow` **and no canonical** |
 | `canonical` | absolute, self-referencing, query-free |
 | `hreflang` | only when `translations` is passed: every locale that has the page + `x-default`, via `getAbsoluteLocaleUrl` |
-| OG | `og:type/site_name/title/description/url/image(+1200×630)/locale`; articles add `article:published_time/modified_time/tag` |
+| OG | `og:type/site_name/title/description/url/image(+1200×630)/locale`; articles add `article:published_time/modified_time/tag`; products add `product:price:amount/currency/availability` |
 | Twitter | `summary_large_image`, plus `twitter:site` only if `SITE.twitter` is set (title/description/image fall back to OG) |
 | Discovery | `<link rel="alternate" type="application/rss+xml">`, `<link rel="sitemap">` |
-| JSON-LD | one `@graph`: `WebSite` + `Person` + `WebPage`, plus `BlogPosting` (type article) and `BreadcrumbList` (if `breadcrumbs`), linked by `@id` |
+| JSON-LD | one `@graph`: `WebSite` + owner (`Person` or `Organization`, from `SITE.owner`) + `WebPage`, plus `BlogPosting` (type article), `Product` with `Offer` (type product, see commerce.md) and `BreadcrumbList` (if `breadcrumbs`), linked by `@id` |
 
 **OG images must be JPEG or PNG, 1200×630, absolute URL.** Facebook, LinkedIn and X don't reliably show WebP/AVIF. Use per-post `image` in frontmatter, falling back to `SITE.ogImage`. Optional auto-generation: a `src/pages/og/[slug].png.ts` endpoint using `satori` + `sharp` at build time.
 
-Validate the JSON-LD with https://search.google.com/test/rich-results or https://validator.schema.org. For a personal site, `Person` is the publisher; don't invent an `Organization`.
+Validate the JSON-LD with https://search.google.com/test/rich-results or https://validator.schema.org. `SITE.owner` picks the publisher: `'person'` for a portfolio or personal blog (don't invent an `Organization`), `'organization'` for a store or company (name = `SITE.name`, plus `organization.logo` and `sameAs`).
 
 ## 3. Sitemap: `@astrojs/sitemap`
 

@@ -60,8 +60,28 @@ for (const file of walk(dist)) {
   const h1 = (html.match(/<h1[\s>]/g) ?? []).length;
   if (h1 !== 1 && !noindex) add(`${h1} <h1> in HTML (client:only islands don't count)`);
 
+  const nodes = [];
   for (const j of all(html, /<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
-    try { JSON.parse(j); } catch { add('invalid JSON-LD'); }
+    try { const d = JSON.parse(j); nodes.push(...(d['@graph'] ?? [d])); } catch { add('invalid JSON-LD'); }
+  }
+
+  // Product pages: Google needs name, image and an Offer with price, currency and availability.
+  const products = nodes.filter((n) => n['@type'] === 'Product');
+  if (meta(html, 'og:type')[0] === 'product' && !products.length) add('og:type is product but there is no Product JSON-LD');
+  for (const p of products) {
+    const offer = [].concat(p.offers ?? [])[0];
+    const bad = [
+      !p.name && 'name',
+      ![].concat(p.image ?? []).length && 'image',
+      !offer && 'offers',
+      offer && !/^\d+(\.\d+)?$/.test(String(offer.price ?? '')) && 'offers.price',
+      offer && !/^[A-Z]{3}$/.test(offer.priceCurrency ?? '') && 'offers.priceCurrency',
+      offer && !/^https:\/\/schema\.org\/\w+$/.test(offer.availability ?? '') && 'offers.availability',
+    ].filter(Boolean);
+    if (bad.length) add(`Product JSON-LD missing or invalid: ${bad.join(', ')}`);
+    for (const img of [].concat(p.image ?? [])) {
+      if (!/^https?:\/\//.test(img) || /\.(webp|avif|svg)(\?|$)/i.test(img)) add(`Product image must be an absolute JPEG/PNG URL: ${img}`);
+    }
   }
 
   if (noindex) noindexed.add(page);

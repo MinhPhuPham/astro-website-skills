@@ -1,0 +1,58 @@
+---
+// /shop/<id>/ — one product. Price, stock and images here must match the checkout.
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { getProducts, categoryPath, formatPrice, shareImages } from '../../lib/products';
+
+export const getStaticPaths = (async () => {
+  const products = await getProducts(); // drafts get no page at all
+  return products.map((product) => ({ params: { slug: product.id }, props: { product } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { product } = Astro.props;
+const { Content } = await render(product);
+const { name, description, price, currency, images, category, brand, sku, gtin, sizes, inStock, checkoutUrl } = product.data;
+const shared = await shareImages(product);
+---
+<Layout
+  title={name}
+  description={description}
+  image={shared.og}
+  type="product"
+  product={{ name, images: shared.images, price, currency, inStock, brand, sku, gtin }}
+  breadcrumbs={[
+    { name: 'Home', path: '/' },
+    { name: 'Shop', path: '/shop/' },
+    { name: category, path: categoryPath(category) },
+    { name, path: Astro.url.pathname },
+  ]}
+>
+  <main class="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2">
+    <div class="grid gap-4">
+      {images.map((src, i) => (
+        <Image
+          src={src}
+          alt={i === 0 ? name : `${name}, view ${i + 1}`}
+          widths={[480, 960]}
+          sizes="(min-width: 768px) 50vw, 100vw"
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : 'auto'}
+          class="w-full rounded-lg"
+        />
+      ))}
+    </div>
+    <div>
+      <a href={categoryPath(category)} class="text-sm capitalize">{category}</a>
+      <h1 class="mt-2 text-3xl font-bold">{name}</h1>
+      <p class="mt-4 text-2xl">{formatPrice(price, currency)}</p>
+      {sizes.length > 0 && <p class="mt-4">Sizes {sizes.join(', ')}. Choose yours at checkout.</p>}
+      {inStock
+        ? <a href={checkoutUrl} class="mt-6 inline-block rounded-lg bg-neutral-900 px-6 py-3 text-white dark:bg-white dark:text-neutral-900">Buy now</a>
+        : <p class="mt-6 font-medium">Out of stock</p>}
+      <div class="prose mt-8 dark:prose-invert"><Content /></div>
+    </div>
+  </main>
+</Layout>

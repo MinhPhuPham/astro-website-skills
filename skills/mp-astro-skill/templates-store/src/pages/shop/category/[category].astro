@@ -1,0 +1,31 @@
+---
+// /shop/category/<slug>/ — indexable landing pages ("running shoes"), unlike blog tags.
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../../layouts/Layout.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { getProducts, categoriesOf, categorySlug } from '../../../lib/products';
+import { SITE } from '../../../site';
+
+export const getStaticPaths = (async () => {
+  const products = await getProducts();
+  return categoriesOf(products).map((category) => ({
+    params: { category: categorySlug(category) },
+    props: { category, products: products.filter((p) => p.data.category === category) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { category, products } = Astro.props;
+const label = category.charAt(0).toUpperCase() + category.slice(1);
+---
+<Layout
+  title={`${label} collection`}
+  description={`Browse ${products.length} ${category} products from ${SITE.name}. Compare prices, sizes and stock, then check out securely in one click.`}
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop/' }, { name: label, path: Astro.url.pathname }]}
+>
+  <main class="mx-auto max-w-6xl px-4 py-16">
+    <h1 class="text-3xl font-bold">{label}</h1>
+    <ul class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      {products.map((product, i) => <ProductCard product={product} priority={i === 0} />)}
+    </ul>
+  </main>
+</Layout>

@@ -1,0 +1,35 @@
+---
+// /shop/, /shop/2/, … — every product reachable by a real link, each page self-canonical.
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { getProducts, categoriesOf, categoryPath } from '../../lib/products';
+import { SITE } from '../../site';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const products = await getProducts();
+  return paginate(products, { pageSize: 24, props: { categories: categoriesOf(products) } });
+}) satisfies GetStaticPaths;
+
+const { page, categories } = Astro.props;
+const suffix = page.currentPage > 1 ? ` — page ${page.currentPage}` : '';
+---
+<Layout
+  title={`Shop all products${suffix}`}
+  description={`Browse ${page.total} products from ${SITE.name}${suffix}. Compare prices, sizes and stock, then check out securely in one click.`}
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Shop', path: '/shop/' }]}
+>
+  <main class="mx-auto max-w-6xl px-4 py-16">
+    <h1 class="text-3xl font-bold">Shop{suffix}</h1>
+    <nav aria-label="Categories" class="mt-4 flex flex-wrap gap-4">
+      {categories.map((c) => <a href={categoryPath(c)} class="capitalize">{c}</a>)}
+    </nav>
+    <ul class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      {page.data.map((product, i) => <ProductCard product={product} priority={i === 0} />)}
+    </ul>
+    <nav aria-label="Pagination" class="mt-8 flex gap-4">
+      {page.url.prev && <a href={page.url.prev} rel="prev">Previous</a>}
+      {page.url.next && <a href={page.url.next} rel="next">Next</a>}
+    </nav>
+  </main>
+</Layout>

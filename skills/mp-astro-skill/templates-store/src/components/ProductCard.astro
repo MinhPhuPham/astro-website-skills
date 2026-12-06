@@ -1,0 +1,23 @@
+---
+import { Image } from 'astro:assets';
+import { productPath, formatPrice, type Product } from '../lib/products';
+
+interface Props { product: Product; priority?: boolean } // priority: the first card above the fold (LCP)
+const { product, priority = false } = Astro.props;
+const { name, images, price, currency, inStock } = product.data;
+---
+<li>
+  <a href={productPath(product.id)} class="group block">
+    <Image
+      src={images[0]}
+      alt={name}
+      widths={[320, 640]}
+      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      class="aspect-square w-full rounded-lg object-cover"
+    />
+    <h2 class="mt-3 font-medium group-hover:underline">{name}</h2>
+    <p>{formatPrice(price, currency)}{!inStock && <span class="ml-2 text-sm text-neutral-500">Out of stock</span>}</p>
+  </a>
+</li>

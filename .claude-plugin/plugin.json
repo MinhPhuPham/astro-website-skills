@@ -1,7 +1,7 @@
 {
   "name": "astro-website",
-  "description": "Blueprint + audit for a static Astro 7 site: tested starter templates, routing, Content Layer, one SEO component, sitemap/robots/RSS/llms.txt, i18n, and a zero-dependency SEO checker for dist/.",
-  "version": "1.1.0",
+  "description": "Blueprint + audit for a static Astro 7 site (portfolio, blog or online store): tested starter templates, routing, Content Layer, one SEO component, sitemap/robots/RSS/llms.txt, i18n, and a zero-dependency SEO checker for dist/.",
+  "version": "1.2.0",
   "author": {
     "name": "Minh Phu Pham",
     "url": "https://github.com/MinhPhuPham"
