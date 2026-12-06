@@ -1,0 +1,13 @@
+name: directory edition
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      # fails if a file the Claude directory refuses gets into claude-directory/
+      - run: node tools/build-directory.mjs
+      # fails if a guide or template changed without regenerating claude-directory/
+      - run: test -z "$(git status --porcelain claude-directory)" || { git status --short claude-directory; echo "Run node tools/build-directory.mjs and commit"; exit 1; }
