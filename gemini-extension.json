@@ -1,0 +1,5 @@
+{
+  "name": "astro-website",
+  "version": "1.1.0",
+  "description": "Blueprint + audit for a static Astro 7 site: tested starter templates, routing, Content Layer, one SEO component, sitemap/robots/RSS/llms.txt, i18n, and a zero-dependency SEO checker for dist/."
+}

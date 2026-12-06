@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#0E1116"/>
+  <!-- peak: the site at the top of the score -->
+  <path d="M512 196 L820 760 H644 L512 512 L380 760 H204 Z" fill="#F4F1EA"/>
+  <!-- check: verified build -->
+  <circle cx="742" cy="742" r="150" fill="#22C55E" stroke="#0E1116" stroke-width="36"/>
+  <path d="M670 744 L722 796 L816 698" fill="none" stroke="#0E1116" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

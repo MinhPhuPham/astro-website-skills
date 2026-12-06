@@ -1,101 +1,218 @@
-# Astro Website Skills
+<p align="center">
+  <img src="assets/icon.png" width="104" height="104" alt="Astro Website Skills icon">
+</p>
 
-A Claude skill for building **static Astro 7 websites that score well on Lighthouse and ship complete SEO**: canonical URLs, Open Graph, JSON-LD, sitemap, robots.txt, RSS, `llms.txt` and hreflang, all set up correctly the first time and checked on every build.
+<h1 align="center">Astro Website Skills</h1>
 
-Works with Claude Code, Claude.ai / Claude desktop, and any agent that reads `SKILL.md` skills (Cursor, Codex, Gemini CLI, OpenCode…).
+<p align="center">
+  <b>Static Astro sites with complete SEO and top Lighthouse scores: built right the first time, checked on every build.</b>
+</p>
 
-```
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22C55E" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Astro-7.4-0E1116" alt="Astro 7.4">
+  <img src="https://img.shields.io/badge/Node-%E2%89%A522-0E1116" alt="Node 22 or newer">
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-D97757" alt="Claude Code plugin">
+  <img src="https://img.shields.io/badge/Agent%20Skills-79%20agents-0E1116" alt="Works with 79 agents">
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#whats-inside">What's inside</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#the-seo-checker">SEO checker</a> ·
+  <a href="#faq">FAQ</a>
+</p>
+
+---
+
+Ask your agent for an Astro site and you usually get one that builds but quietly gets SEO wrong: relative canonicals, `//` in sitemap URLs, a WebP `og:image` that LinkedIn won't show, hreflang that doesn't link back, drafts leaking into the RSS feed. This skill gives the agent a tested blueprint, one place for every head tag, and a checker that reads the built `dist/` after every change, so those mistakes get caught before they ship.
+
+```text
 > Scaffold a new Astro blog with English and Vietnamese pages
 > Add a /uses page
 > Audit the SEO of my Astro build
 ```
 
-## What's inside
-
-| | |
-|---|---|
-| **Starter templates** | A tested Astro 7 + React islands + Tailwind 4 + MDX site: home, paginated blog, post pages, tags, 404, RSS, robots.txt and llms.txt endpoints. Copy them into a new project or adapt them into an existing one. |
-| **One SEO component** | `Seo.astro` is the only place that writes `<title>`, meta, canonical, Open Graph, Twitter, hreflang and a linked JSON-LD `@graph` (`WebSite`, `Person`, `WebPage`, `BlogPosting`, `BreadcrumbList`). |
-| **Routing guide** | Static and typed dynamic routes, pagination, redirects (with the host-level 301 you also need), endpoints, and which island directive keeps content visible to crawlers. |
-| **Content guide** | Content Layer collections with SEO length limits in the schema, one draft filter so drafts never leak into RSS or the sitemap, Markdown/MDX on Astro 7, and an Astro 5 → 7 migration table. |
-| **i18n guide** | Locale routing, reciprocal hreflang, per-locale canonicals and descriptions, and a crawlable language switcher. |
-| **SEO checker** | `scripts/check-seo.mjs`, zero dependencies. It reads your built `dist/` and flags every page with a missing or duplicate title, a description that's too short or too long, a bad canonical, a WebP `og:image`, the wrong number of `<h1>`, invalid JSON-LD, broken hreflang, an indexable 404, or sitemap and robots.txt problems. Exit code 1 on issues, so it fits in CI. |
-
-Verified on Astro 7.4, @astrojs/mdx 8, @astrojs/react 7, @astrojs/sitemap 3.7, Tailwind 4.3 and Node 22: the templates build with 0 `astro check` errors and 0 checker issues.
-
 ## Install
 
-### Claude Code (plugin)
+### Claude Code (recommended)
 
-```
+```text
 /plugin marketplace add MinhPhuPham/astro-website-skills
 /plugin install astro-website@astro-website-skills
 ```
 
-No GitHub SSH key? Use `/plugin marketplace add https://github.com/MinhPhuPham/astro-website-skills.git` instead. Update later with `/plugin update astro-website@astro-website-skills`.
+Restart Claude Code, then ask for anything Astro: the skill loads on its own. Update later with `/plugin update astro-website@astro-website-skills`.
 
-### Any agent (skills CLI)
+No GitHub SSH key? Use `/plugin marketplace add https://github.com/MinhPhuPham/astro-website-skills.git`.
+
+<details>
+<summary><b>Also works with Codex, Cursor, Antigravity, Gemini CLI, GitHub Copilot, Windsurf and 70+ more agents</b></summary>
+
+<br>
+
+#### Any agent: one command
+
+The [skills CLI](https://github.com/vercel-labs/skills) installs into whichever agents you pick (79 supported). It needs Node 22.20 or newer.
 
 ```sh
-npx skills add MinhPhuPham/astro-website-skills
+npx skills add MinhPhuPham/astro-website-skills                    # pick agents interactively
+npx skills add MinhPhuPham/astro-website-skills -a codex -a cursor  # or name them
+npx skills add MinhPhuPham/astro-website-skills -g                  # user-wide instead of this project
 ```
 
-### Manual
+#### Codex (plugin)
 
 ```sh
-git clone https://github.com/MinhPhuPham/astro-website-skills.git
-cp -R astro-website-skills/skills/mp-astro-skill ~/.claude/skills/
+codex plugin marketplace add MinhPhuPham/astro-website-skills
+codex plugin add astro-website@astro-website-skills
 ```
 
-For a single project, copy it into `<project>/.claude/skills/` instead.
+#### Cursor / Grok Build (plugin)
 
-### Claude.ai and Claude desktop
+```sh
+git clone https://github.com/MinhPhuPham/astro-website-skills.git ~/.cursor/plugins/local/astro-website
+```
+
+Reload the window and check **Customize** in the sidebar. Or skip the plugin and use `npx skills add … -a cursor`.
+
+#### Antigravity
+
+```sh
+npx skills add MinhPhuPham/astro-website-skills -a antigravity
+```
+
+#### Gemini CLI (extension)
+
+```sh
+gemini extensions install https://github.com/MinhPhuPham/astro-website-skills
+```
+
+#### Claude.ai and Claude desktop
 
 Zip the `skills/mp-astro-skill` folder and upload it under **Settings → Capabilities → Skills**.
 
+#### Manual copy
+
+The skill is one folder, `skills/mp-astro-skill`. Copy it to the folder your agent reads:
+
+| Agent | Project folder | User-wide folder |
+|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` |
+| Codex | `.agents/skills/` | `~/.agents/skills/` |
+| Cursor | `.agents/skills/` | `~/.cursor/skills/` |
+| Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` |
+| Gemini CLI | `.agents/skills/` | `~/.gemini/skills/` |
+| GitHub Copilot | `.agents/skills/` | `~/.copilot/skills/` |
+| OpenCode | `.agents/skills/` | `~/.config/opencode/skills/` |
+| Cline, Amp, Warp | `.agents/skills/` | `~/.agents/skills/` |
+| Windsurf | `.windsurf/skills/` | `~/.codeium/windsurf/skills/` |
+| Kiro CLI | `.kiro/skills/` | `~/.kiro/skills/` |
+| Roo Code | `.roo/skills/` | `~/.roo/skills/` |
+
+</details>
+
+## What's inside
+
+| | |
+|---|---|
+| **Starter templates** | A tested Astro 7 + React islands + Tailwind 4 + MDX site: home, paginated blog, post pages, tags, 404, plus RSS, robots.txt and llms.txt endpoints. Copied into a new project or adapted into an existing one. |
+| **One SEO component** | `Seo.astro` is the only place that writes `<title>`, meta, canonical, Open Graph, Twitter, hreflang and a linked JSON-LD `@graph` (`WebSite`, `Person`, `WebPage`, `BlogPosting`, `BreadcrumbList`). |
+| **Routing guide** | Static and typed dynamic routes, pagination, redirects (with the host-level 301 you also need), endpoints, and which island directive keeps content visible to crawlers. |
+| **Content guide** | Content Layer collections with SEO length limits in the schema, one draft filter so drafts never reach RSS or the sitemap, Markdown/MDX on Astro 7, and an Astro 5 → 7 migration table. |
+| **i18n guide** | Locale routing, reciprocal hreflang, per-locale canonicals and descriptions, and a crawlable language switcher. |
+| **SEO checker** | `scripts/check-seo.mjs`: zero dependencies, reads your built `dist/`, exits 1 on issues. [Details below.](#the-seo-checker) |
+
 ## How it works
 
-Every task follows the same three steps:
+Every task follows the same loop:
 
-1. **Detect.** Claude checks Node (≥ 22), the Astro version, `astro.config` (`site`, `trailingSlash`, `i18n`) and your host config.
-2. **Change.** It copies or adapts the templates. Pages never write head tags themselves; they pass `title` and `description` to the layout, and `Seo.astro` does the rest.
+1. **Detect.** Node version (≥ 22), Astro major, `astro.config` (`site`, `trailingSlash`, `i18n`) and the host config.
+2. **Change.** Copy or adapt the templates. Pages never write head tags themselves: they pass `title` and `description` to the layout, and `Seo.astro` does the rest.
 3. **Verify.** Every time:
 
    ```sh
    npx astro check && npm run build && node <skill>/scripts/check-seo.mjs dist
    ```
 
-You can run the checker on any static site build, not only ones made with this skill:
+Data flows one way: content and `SITE` → page frontmatter → `<Layout>` → `Seo.astro`. One source each for the origin, URL building, head tags, the draft filter and the locale list.
+
+## The SEO checker
+
+Works on any static build, not only sites made with this skill:
 
 ```sh
 node skills/mp-astro-skill/scripts/check-seo.mjs dist
 ```
 
+It flags, per page:
+
+- missing, duplicate or badly sized `<title>` and meta description
+- canonical that is missing, relative, has `//` or a query string
+- `og:image` that is relative or WebP/AVIF/SVG
+- anything other than exactly one `<h1>` in the HTML
+- invalid JSON-LD
+- an indexable 404
+- hreflang that isn't reciprocal
+- sitemap problems: `//`, duplicates, an indexable page missing, a noindex page listed
+- robots.txt without a `Sitemap:` line
+
+Exit code 1 on any issue, so it can gate CI:
+
+```yaml
+- run: npm run build
+- run: node .agents/skills/mp-astro-skill/scripts/check-seo.mjs dist
+```
+
 ## Try it
 
-```
-> Create a new Astro portfolio with a blog, in English only
+```text
+> Create a new Astro portfolio with a blog, English only
 > Add Japanese as a third language
 > Move /posts/<slug>/ to /blog/<slug>/ without losing rankings
 > Migrate this Astro 5 site to Astro 7
 > Why is my og:image not showing on LinkedIn?
 ```
 
-## Not for
+## Tested with
 
-PWA/offline apps and server-rendered (SSR) apps. The skill is built for static output; it covers opting single routes out of prerendering, but not running a full server app.
+Astro 7.4 · @astrojs/mdx 8 · @astrojs/react 7 · @astrojs/sitemap 3.7 · Tailwind 4.3 · Node 22. The templates build with 0 `astro check` errors and 0 checker issues, including pagination, i18n and draft filtering.
+
+## FAQ
+
+**Does it work with an existing site?**
+Yes. The agent reads your config first and adapts the templates instead of overwriting them. On an existing repo it compares the checker's issue count before and after its change.
+
+**Single language?**
+Set `locales = ['en']` in `src/i18n.ts`, delete `src/pages/[lang]/`, and drop the sitemap `i18n` option.
+
+**SSR or PWA?**
+Out of scope. The skill is built for static output. It covers opting single routes out of prerendering, but not running a full server app or offline caching.
+
+**Installed with `npx skills add -g` and Claude Code doesn't see it?**
+Use the Claude Code plugin above, install per project (drop `-g`), or link it: `ln -s ~/.agents/skills/mp-astro-skill ~/.claude/skills/mp-astro-skill`.
 
 ## Repo layout
 
-```
-.claude-plugin/          plugin + marketplace manifests (Claude Code)
-skills/mp-astro-skill/
-  SKILL.md               entry point: workflow, recipes, Astro 7 gotchas
+```text
+skills/mp-astro-skill/        the skill, the only copy
+  SKILL.md                    entry point: workflow, recipes, Astro 7 gotchas
   routing.md  seo.md  content.md  i18n.md
-  templates/             the starter site
-  scripts/check-seo.mjs  the dist/ checker
+  templates/                  the starter site
+  scripts/check-seo.mjs       the dist/ checker
+.claude-plugin/               Claude Code plugin + marketplace
+.codex-plugin/                Codex plugin
+.agents/plugins/              Codex marketplace
+.cursor-plugin/               Cursor / Grok Build plugin
+gemini-extension.json         Gemini CLI extension
+assets/icon.png               icon for every listing
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. Every manifest points at the same `skills/` folder, so edit the skill once. When you release, bump `version` in all four manifests: `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `gemini-extension.json`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © Minh Phu Pham

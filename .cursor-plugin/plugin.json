@@ -1,0 +1,13 @@
+{
+  "name": "astro-website",
+  "displayName": "Astro Website",
+  "version": "1.1.0",
+  "description": "Blueprint + audit for a static Astro 7 site: tested starter templates, routing, Content Layer, one SEO component, sitemap/robots/RSS/llms.txt, i18n, and a zero-dependency SEO checker for dist/.",
+  "author": { "name": "Minh Phu Pham" },
+  "homepage": "https://github.com/MinhPhuPham/astro-website-skills",
+  "repository": "https://github.com/MinhPhuPham/astro-website-skills",
+  "license": "MIT",
+  "keywords": ["astro", "seo", "static-site", "sitemap", "i18n", "lighthouse"],
+  "logo": "assets/icon.png",
+  "skills": ["skills/mp-astro-skill"]
+}

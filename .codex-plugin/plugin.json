@@ -1,0 +1,28 @@
+{
+  "name": "astro-website",
+  "version": "1.1.0",
+  "description": "Blueprint + audit for a static Astro 7 site: tested starter templates, routing, Content Layer, one SEO component, sitemap/robots/RSS/llms.txt, i18n, and a zero-dependency SEO checker for dist/.",
+  "author": { "name": "Minh Phu Pham", "url": "https://github.com/MinhPhuPham" },
+  "homepage": "https://github.com/MinhPhuPham/astro-website-skills",
+  "repository": "https://github.com/MinhPhuPham/astro-website-skills",
+  "license": "MIT",
+  "keywords": ["astro", "seo", "static-site", "sitemap", "i18n", "lighthouse"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Astro Website",
+    "shortDescription": "Build fast, SEO-complete static Astro sites",
+    "longDescription": "Scaffold and maintain static Astro 7 websites with tested templates: file-based and typed dynamic routes, pagination, Content Layer collections, one SEO component for canonical, Open Graph, JSON-LD and hreflang, plus sitemap, robots.txt, RSS and llms.txt. A zero-dependency checker audits the built dist/ folder after every change. Runs locally; no account or network service is required.",
+    "developerName": "Minh Phu Pham",
+    "category": "Developer Tools",
+    "capabilities": ["Scaffold an Astro site", "Add pages, posts and languages", "Audit SEO of a build", "Migrate Astro 5 to 7"],
+    "websiteURL": "https://github.com/MinhPhuPham/astro-website-skills",
+    "supportURL": "https://github.com/MinhPhuPham/astro-website-skills/issues",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "defaultPrompt": [
+      "Scaffold a new Astro blog with English and Vietnamese pages.",
+      "Audit the SEO of my Astro build.",
+      "Add a /uses page to this Astro site."
+    ]
+  }
+}
